@@ -84,6 +84,9 @@ function App() {
   const [profileEditorOpen, setProfileEditorOpen] = useState(false)
   const [profileDraft, setProfileDraft] = useState({ full_name: '', owner_name: '', currency: 'USD' })
   const [profileSaving, setProfileSaving] = useState(false)
+  const [accountAction, setAccountAction] = useState('')
+  const [accountActionNotice, setAccountActionNotice] = useState('')
+  const [accountActionSaving, setAccountActionSaving] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [chatDraft, setChatDraft] = useState('')
   const [chatMessages, setChatMessages] = useState([
@@ -121,10 +124,18 @@ function App() {
     setOverview(null)
     setProfile({ full_name: '', email: '' })
     setProfileEditorOpen(false)
+    setAccountAction('')
+    setAccountActionNotice('')
     setExperience('auth')
     setAuthView('login')
     setAccountOpen(false)
     setNotice('')
+  }
+
+  function closeAccount() {
+    setAccountOpen(false)
+    setAccountAction('')
+    setAccountActionNotice('')
   }
 
   async function apiFetch(url, options = {}) {
@@ -351,6 +362,97 @@ function App() {
       setNotice(err.message || 'Could not update your profile.')
     } finally {
       setProfileSaving(false)
+    }
+  }
+
+  function finishAccountAction(message, email = profile.email) {
+    signOut()
+    setAuthEmail(email)
+    setAuthNotice(message)
+    setAuthError(false)
+  }
+
+  async function changeEmail(event) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setAccountActionSaving(true)
+    setAccountActionNotice('')
+    try {
+      const response = await apiFetch(`${API_URL}/api/auth/email`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: String(formData.get('email') || '').trim(),
+          current_password: String(formData.get('current_password') || ''),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.detail || 'Email address could not be updated.')
+      setProfile((current) => ({ ...current, email: result.email }))
+      setAccountAction('')
+      setAccountActionNotice(result.message)
+    } catch (err) {
+      setAccountActionNotice(err.message || 'Could not update your email address.')
+    } finally {
+      setAccountActionSaving(false)
+    }
+  }
+
+  async function changePassword(event) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const newPassword = String(formData.get('new_password') || '')
+    if (newPassword !== String(formData.get('confirm_password') || '')) {
+      setAccountActionNotice('The new passwords do not match.')
+      return
+    }
+
+    setAccountActionSaving(true)
+    setAccountActionNotice('')
+    try {
+      const response = await apiFetch(`${API_URL}/api/auth/password`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          current_password: String(formData.get('current_password') || ''),
+          new_password: newPassword,
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.detail || 'Password could not be updated.')
+      finishAccountAction(result.message, profile.email)
+    } catch (err) {
+      setAccountActionNotice(err.message || 'Could not update your password.')
+    } finally {
+      setAccountActionSaving(false)
+    }
+  }
+
+  async function deleteAccount(event) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    if (String(formData.get('confirmation') || '') !== 'DELETE') {
+      setAccountActionNotice('Type DELETE exactly to confirm account deletion.')
+      return
+    }
+
+    setAccountActionSaving(true)
+    setAccountActionNotice('')
+    try {
+      const response = await apiFetch(`${API_URL}/api/auth/account`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          current_password: String(formData.get('current_password') || ''),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.detail || 'Account could not be deleted.')
+      finishAccountAction(result.message, '')
+    } catch (err) {
+      setAccountActionNotice(err.message || 'Could not delete your account.')
+    } finally {
+      setAccountActionSaving(false)
     }
   }
 
@@ -790,9 +892,9 @@ function App() {
           <button className="modal-submit" type="button" onClick={copyWalletName}>Copy wallet name <Copy size={16} /></button>
         </section>
       </div>}
-      {accountOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setAccountOpen(false) }}>
+      {accountOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeAccount() }}>
         <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
-          <div className="account-modal-top"><div><div className="eyebrow">YOUR PROFILE</div><h2 id="account-title">Personal account</h2></div><button className="icon-button" title="Close" onClick={() => setAccountOpen(false)}><X size={19} /></button></div>
+          <div className="account-modal-top"><div><div className="eyebrow">YOUR PROFILE</div><h2 id="account-title">Personal account</h2></div><button className="icon-button" title="Close" onClick={closeAccount}><X size={19} /></button></div>
           <div className="account-identity"><span className="account-avatar">{initials}</span><div><strong>{ownerName}</strong><span>Personal wallet · {currency}</span></div><ShieldCheck size={19} /></div>
           <div className="account-details">
             <div className="account-detail"><span className="account-detail-icon"><CircleDollarSign size={16} /></span><div><small>Full name</small><strong>{profile.full_name || ownerName}</strong></div></div>
@@ -810,7 +912,39 @@ function App() {
               <button type="submit" className="profile-save" disabled={profileSaving}>{profileSaving ? 'Saving…' : 'Save changes'}</button>
             </div>
           </form>}
-          <button className="account-done" onClick={() => setAccountOpen(false)}>Done</button>
+          <div className="account-security-actions">
+            <button type="button" className="account-security-button" onClick={() => { setAccountAction(accountAction === 'email' ? '' : 'email'); setAccountActionNotice('') }}>Change email</button>
+            <button type="button" className="account-security-button" onClick={() => { setAccountAction(accountAction === 'password' ? '' : 'password'); setAccountActionNotice('') }}>Change password</button>
+          </div>
+          {accountAction === 'email' && <form className="account-editor" onSubmit={changeEmail}>
+            <label className="profile-field"><span>New email address</span><input type="email" name="email" defaultValue={profile.email} autoComplete="email" maxLength={320} required /></label>
+            <label className="profile-field"><span>Current password</span><input type="password" name="current_password" autoComplete="current-password" maxLength={128} required /></label>
+            <div className="profile-actions">
+              <button type="button" className="profile-cancel" onClick={() => setAccountAction('')}>Cancel</button>
+              <button type="submit" className="profile-save" disabled={accountActionSaving}>{accountActionSaving ? 'Saving…' : 'Update email'}</button>
+            </div>
+          </form>}
+          {accountAction === 'password' && <form className="account-editor" onSubmit={changePassword}>
+            <label className="profile-field"><span>Current password</span><input type="password" name="current_password" autoComplete="current-password" maxLength={128} required /></label>
+            <label className="profile-field"><span>New password</span><input type="password" name="new_password" autoComplete="new-password" minLength={8} maxLength={128} pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,128}" title="Use 8-128 characters with an uppercase letter, a lowercase letter, and a number." required /></label>
+            <label className="profile-field"><span>Confirm new password</span><input type="password" name="confirm_password" autoComplete="new-password" minLength={8} maxLength={128} required /></label>
+            <div className="profile-actions">
+              <button type="button" className="profile-cancel" onClick={() => setAccountAction('')}>Cancel</button>
+              <button type="submit" className="profile-save" disabled={accountActionSaving}>{accountActionSaving ? 'Saving…' : 'Update password'}</button>
+            </div>
+          </form>}
+          {accountActionNotice && <p className="account-action-notice" role="status">{accountActionNotice}</p>}
+          {accountAction !== 'delete' && <button type="button" className="account-delete-button" onClick={() => { setAccountAction('delete'); setAccountActionNotice('') }}>Delete account</button>}
+          {accountAction === 'delete' && <form className="account-editor account-delete-editor" onSubmit={deleteAccount}>
+            <p className="account-delete-warning">This permanently deletes your account, wallet, and transaction history.</p>
+            <label className="profile-field"><span>Current password</span><input type="password" name="current_password" autoComplete="current-password" maxLength={128} required /></label>
+            <label className="profile-field"><span>Type DELETE to confirm</span><input name="confirmation" autoComplete="off" required /></label>
+            <div className="profile-actions">
+              <button type="button" className="profile-cancel" onClick={() => setAccountAction('')}>Cancel</button>
+              <button type="submit" className="account-delete-confirm" disabled={accountActionSaving}>{accountActionSaving ? 'Deleting…' : 'Delete permanently'}</button>
+            </div>
+          </form>}
+          <button className="account-done" onClick={closeAccount}>Done</button>
           <button className="account-signout" onClick={signOut}>Sign out</button>
           <p className="account-demo-note">Your password is stored as a secure hash and can’t be viewed here.</p>
         </section>

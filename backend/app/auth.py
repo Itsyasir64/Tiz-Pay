@@ -18,12 +18,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, StringConstraints
 from pwdlib import PasswordHash
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import PasswordResetToken, User, Wallet
+from app.models import PasswordResetToken, Transaction, User, Wallet
 
 
 logger = logging.getLogger(__name__)
@@ -131,6 +131,20 @@ class PasswordResetRequest(BaseModel):
 class PasswordResetConfirm(BaseModel):
     token: Annotated[str, StringConstraints(min_length=32, max_length=128)]
     new_password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
+class ChangeEmailRequest(BaseModel):
+    email: EmailStr
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    new_password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
+class DeleteAccountRequest(BaseModel):
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
 
 
 class UserResponse(BaseModel):
@@ -338,6 +352,73 @@ def login(
         access_token=_create_access_token(user, request.remember_me),
         user=_user_response(user),
     )
+
+
+@router.patch("/email")
+def change_email(
+    request: ChangeEmailRequest,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    if not password_hash.verify(request.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    user.email = _normalized_email(request.email)
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        ) from None
+
+    return {"message": "Email address updated successfully.", "email": user.email}
+
+
+@router.patch("/password")
+def change_password(
+    request: ChangePasswordRequest,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    if not password_hash.verify(request.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+    _validate_password(request.new_password)
+    user.password_hash = password_hash.hash(request.new_password)
+    user.auth_version += 1
+    session.commit()
+    return {"message": "Password updated successfully. Please sign in again."}
+
+
+@router.delete("/account")
+def delete_account(
+    request: DeleteAccountRequest,
+    user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[Session, Depends(get_db)],
+):
+    if not password_hash.verify(request.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect.",
+        )
+
+    wallet_id = session.scalar(select(Wallet.id).where(Wallet.user_id == user.id))
+    session.execute(
+        delete(PasswordResetToken).where(PasswordResetToken.user_id == user.id)
+    )
+    if wallet_id is not None:
+        session.execute(delete(Transaction).where(Transaction.wallet_id == wallet_id))
+        session.execute(delete(Wallet).where(Wallet.id == wallet_id))
+    session.delete(user)
+    session.commit()
+    return {"message": "Account deleted successfully."}
 
 
 @router.get("/me", response_model=UserResponse)

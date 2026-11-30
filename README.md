@@ -70,6 +70,9 @@ The frontend reads `VITE_API_URL` (default `http://localhost:8000`).
 - `POST /api/auth/signup` creates an account and private, empty wallet.
 - `POST /api/auth/login` returns a bearer access token.
 - `GET /api/auth/me` returns the signed-in account.
+- `PATCH /api/auth/email` changes the signed-in account email after confirming the current password.
+- `PATCH /api/auth/password` changes the password after confirming the current password and invalidates existing sessions.
+- `DELETE /api/auth/account` deletes the signed-in account and its wallet data after confirming the current password.
 - `POST /api/deposits` adds demo funds to the signed-in wallet.
 - `PATCH /api/account` updates the signed-in account name, wallet display name, and currency.
 - `POST /api/auth/password-reset` requests a one-time email link.

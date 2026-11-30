@@ -179,7 +179,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .modal-backdrop { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(25 29 23 / 42%); backdrop-filter: blur(3px); animation: fade-in .16s both; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .transfer-modal { width: min(100%, 390px); padding: 24px; border: 1px solid #eaede4; border-radius: 8px; background: #fff; box-shadow: 0 24px 65px rgb(16 23 13 / 18%); animation: modal-in .2s both; }
-.account-modal { width: min(100%, 480px); padding: 25px; border: 1px solid #eaede4; border-radius: 12px; background: #fff; box-shadow: 0 24px 65px rgb(16 23 13 / 18%); animation: modal-in .2s both; }
+.account-modal { width: min(100%, 480px); max-height: min(820px, calc(100dvh - 32px)); padding: 25px; overflow-y: auto; border: 1px solid #eaede4; border-radius: 12px; background: #fff; box-shadow: 0 24px 65px rgb(16 23 13 / 18%); animation: modal-in .2s both; }
 .account-modal-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .account-modal-top h2 { margin: 7px 0 0; color: #292f27; font-size: 22px; font-weight: 700; }
 .account-identity { display: flex; align-items: center; gap: 12px; margin: 22px 0 18px; padding: 15px; border: 1px solid #e8ecdf; border-radius: 9px; background: linear-gradient(120deg, #f6f9ef, #fbfcf9); }
@@ -213,6 +213,16 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .profile-save { border: 0; color: #293022; background: var(--lime); }
 .profile-save:hover:not(:disabled) { background: #d9f995; }
 .profile-save:disabled { cursor: wait; opacity: .7; }
+.account-security-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.account-security-button { min-height: 34px; border: 1px solid #e1e7db; border-radius: 6px; color: #536447; background: #fff; font-size: 9px; font-weight: 800; }
+.account-security-button:hover { background: #f7f9f3; }
+.account-action-notice { margin: 10px 0 0; color: #526844; font-size: 10px; line-height: 1.5; }
+.account-delete-button { width: 100%; min-height: 34px; margin-top: 9px; border: 1px solid #ecd8d3; border-radius: 6px; color: #9a5147; background: #fff; font-size: 9px; font-weight: 800; }
+.account-delete-button:hover { background: #fbf5f4; }
+.account-delete-warning { margin: 0; color: #9a5147; font-size: 10px; line-height: 1.5; }
+.account-delete-confirm { flex: 1; min-height: 35px; border: 0; border-radius: 6px; color: #fff; background: #a64d42; font-size: 9px; font-weight: 800; }
+.account-delete-confirm:hover:not(:disabled) { background: #913d34; }
+.account-delete-confirm:disabled { cursor: wait; opacity: .7; }
 .cards-modal { display: flex; width: min(100%, 500px); max-height: min(820px, calc(100dvh - 32px)); flex-direction: column; align-items: center; padding: 23px; overflow-y: auto; border: 1px solid #eaede4; border-radius: 12px; background: #fff; box-shadow: 0 24px 65px rgb(16 23 13 / 18%); animation: modal-in .2s both; }
 .cards-modal-top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; }
 .cards-modal-top h2 { margin: 7px 0 0; color: #292f27; font-size: 22px; font-weight: 700; }
