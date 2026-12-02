@@ -285,7 +285,7 @@ function App() {
       const result = await response.json()
       if (!response.ok) throw new Error(result.detail || 'Money could not be added.')
       setDepositOpen(false)
-      setNotice(`Added ${money(amount, currency)} to your wallet. This is demo money only.`)
+      setNotice(`Added ${money(amount, currency)} in simulated funds. No real payment was processed.`)
       await loadOverview()
     } catch (err) {
       setNotice(err.message || 'Could not reach the payment service.')
@@ -541,7 +541,7 @@ function App() {
       return 'To send money, use the Send money button in the top bar or on your wallet card. You’ll need the recipient’s name and an amount.'
     }
     if (/receive|request|get paid/.test(text)) {
-      return `To receive money, share your TizPay username ${username}. Incoming payments aren’t processed in this demo.`
+      return `To receive money, share your TizPay username ${username}. Incoming payments are not available yet.`
     }
     if (/username|account|profile|password|personal detail/.test(text)) {
       return `Your TizPay username is ${username}. Click your profile avatar to see your account details. Passwords are stored as secure hashes and are never displayed.`
@@ -553,7 +553,7 @@ function App() {
         : 'There are no recent transactions to show yet.'
     }
     if (/help|support|contact/.test(text)) {
-      return 'I can help with your balance, transfers, receiving money, profile details, and recent activity. TizChat is an automated demo helper.'
+      return 'I can help with your balance, transfers, receiving money, profile details, and recent activity. TizChat is an automated support assistant.'
     }
     return 'I can help with your balance, sending or receiving money, account details, and recent activity. What would you like to know?'
   }
@@ -709,14 +709,14 @@ function App() {
           </form>
           {authView === 'forgot' || authView === 'reset' ? <button className="auth-back" type="button" onClick={() => { setAuthView('login'); setAuthNotice(''); setAuthError(false) }}>Back to sign in</button>
             : <p className="auth-switch">{authView === 'signup' ? 'Already have an account?' : 'New to TizPay?'} <button type="button" onClick={() => { setAuthView(authView === 'signup' ? 'login' : 'signup'); setAuthNotice(''); setAuthError(false) }}>{authView === 'signup' ? 'Sign in' : 'Create an account'}</button></p>}
-          <p className="auth-demo-note">Passwords are stored as secure hashes. Wallet data is available only after signing in.</p>
+          <p className="auth-security-note">Passwords are stored as secure hashes. Wallet data is available only after signing in.</p>
         </section>
       </div>
       <section className="auth-feature-section" aria-labelledby="auth-feature-title">
         <div className="auth-feature-inner">
           <p className="auth-eyebrow">EVERYDAY MONEY, MADE CLEAR</p>
           <h2 id="auth-feature-title">A clearer view of your money.</h2>
-          <p className="auth-feature-lead">Explore a personal wallet dashboard to follow balances and activity, review spending, and try demo transfers. TizPay is a demo: it does not process real payments.</p>
+          <p className="auth-feature-lead">Welcome to the official TizPay wallet app. View balances and activity, review spending, and explore wallet tools. Funds and transactions are simulated; no real payments are processed.</p>
           <div className="auth-feature-grid">
             <article className="auth-feature-card">
               <span className="auth-feature-icon"><CircleDollarSign size={18} /></span>
@@ -735,7 +735,7 @@ function App() {
             </article>
             <article className="auth-feature-card">
               <span className="auth-feature-icon"><ShieldCheck size={18} /></span>
-              <h3>Try it with demo funds</h3>
+              <h3>Explore with simulated funds</h3>
               <p>Explore wallet actions with simulated funds—no real transfers or payments.</p>
             </article>
           </div>
@@ -804,6 +804,7 @@ function App() {
             <button className="date-button" onClick={() => setStatementOpen(true)} aria-label="Choose statement date range"><CalendarDays size={15} /> Statement <ChevronDown size={14} /></button>
           </section>
 
+          <div className="connection-banner" role="note">Wallet activity and card details are simulated. TizPay does not process real payments.</div>
           {error && <div className="connection-banner" role="status">{error}</div>}
           {notice && <div className="notice-banner" role="status"><span>{notice}</span><button className="icon-button" title="Dismiss" onClick={() => setNotice('')}><X size={16} /></button></div>}
 
@@ -876,18 +877,18 @@ function App() {
       {depositOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDepositOpen(false) }}>
         <section className="transfer-modal" role="dialog" aria-modal="true" aria-labelledby="deposit-title">
           <div className="modal-top"><div className="modal-icon"><CircleDollarSign size={19} /></div><button className="icon-button" title="Close" onClick={() => setDepositOpen(false)}><X size={19} /></button></div>
-          <div className="eyebrow">WALLET TOP-UP</div><h2 id="deposit-title">Add money</h2><p className="modal-description">Add demo funds to your wallet to try sending money. No real payment is processed.</p>
+          <div className="eyebrow">WALLET TOP-UP</div><h2 id="deposit-title">Add money</h2><p className="modal-description">Add simulated funds to explore your wallet. No real payment is processed.</p>
           <form onSubmit={addDeposit}>
             <label className="form-label amount-label" htmlFor="deposit-amount">Amount</label><div className="amount-input-wrap"><span>$</span><input className="amount-input" id="deposit-amount" name="amount" type="number" inputMode="decimal" min="0.01" max="100000" step="0.01" placeholder="0.00" required /></div>
             <div className="available-note"><span>Current balance</span><strong>{money(overview?.balance_cents || 0, currency)}</strong></div>
-            <button className="modal-submit" type="submit" disabled={depositing}>{depositing ? 'Adding money…' : 'Add demo funds'} <ArrowRight size={16} /></button>
+            <button className="modal-submit" type="submit" disabled={depositing}>{depositing ? 'Adding money…' : 'Add funds'} <ArrowRight size={16} /></button>
           </form>
         </section>
       </div>}
       {receiveOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setReceiveOpen(false) }}>
         <section className="transfer-modal" role="dialog" aria-modal="true" aria-labelledby="receive-title">
           <div className="modal-top"><div className="modal-icon"><ArrowDownLeft size={19} /></div><button className="icon-button" title="Close" onClick={() => setReceiveOpen(false)}><X size={19} /></button></div>
-          <div className="eyebrow">GET PAID</div><h2 id="receive-title">Receive money</h2><p className="modal-description">Share your wallet name with the sender. Incoming payments aren’t processed in this demo.</p>
+          <div className="eyebrow">GET PAID</div><h2 id="receive-title">Receive money</h2><p className="modal-description">Share your wallet name with the sender. Incoming payments are not available yet.</p>
           <div className="wallet-share"><span>Wallet name</span><strong>{ownerName}</strong></div>
           <button className="modal-submit" type="button" onClick={copyWalletName}>Copy wallet name <Copy size={16} /></button>
         </section>
@@ -946,7 +947,7 @@ function App() {
           </form>}
           <button className="account-done" onClick={closeAccount}>Done</button>
           <button className="account-signout" onClick={signOut}>Sign out</button>
-          <p className="account-demo-note">Your password is stored as a secure hash and can’t be viewed here.</p>
+          <p className="account-security-note">Your password is stored as a secure hash and can’t be viewed here.</p>
         </section>
       </div>}
       {statementOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setStatementOpen(false) }}>
@@ -980,7 +981,7 @@ function App() {
       {cardsOpen && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setCardsOpen(false) }}>
         <section className="cards-modal" role="dialog" aria-modal="true" aria-labelledby="cards-title">
           <div className="cards-modal-top"><div><div className="eyebrow">YOUR WALLET</div><h2 id="cards-title">Your cards</h2></div><button className="icon-button" title="Close" onClick={() => setCardsOpen(false)}><X size={19} /></button></div>
-          <p className="cards-description">Your TizPay Visa debit card and security controls.</p>
+          <p className="cards-description">Your TizPay card preview and security controls.</p>
           <div className={`visa-card ${cardFrozen ? 'visa-card-frozen' : ''}`}>
             <div className="visa-card-top"><div className="visa-brand"><span className="visa-brand-mark"><img src="/tizpay-mark.png" alt="" /></span><span>tiz<span>pay</span></span></div><span className="visa-contactless">)))</span></div>
             <div className="visa-chip"><span /></div>
@@ -990,12 +991,12 @@ function App() {
             <div className="visa-card-bottom"><div><small>CARD HOLDER</small><strong>{ownerName.toUpperCase()}</strong></div><div><small>EXPIRES</small><strong>08/29</strong></div><div><small>CVC</small><strong>{cardDetailsVisible ? '482' : '•••'}</strong></div><span className="visa-wordmark">VISA</span></div>
             {cardFrozen && <div className="frozen-overlay"><Snowflake size={17} /> CARD FROZEN</div>}
           </div>
-          <div className="card-security-note"><ShieldCheck size={15} /><span>Only the first and last four digits are shown by default. This is a fictional demo card.</span></div>
+          <div className="card-security-note"><ShieldCheck size={15} /><span>This card is a visual preview only and is not connected to a payment network.</span></div>
           <div className="card-controls">
-            <button className="card-detail-toggle" onClick={() => setCardDetailsVisible((visible) => !visible)}>{cardDetailsVisible ? <EyeOff size={16} /> : <Eye size={16} />}{cardDetailsVisible ? 'Hide demo details' : 'Reveal demo details'}<span>{cardDetailsVisible ? '••••' : '••••'}</span></button>
+            <button className="card-detail-toggle" onClick={() => setCardDetailsVisible((visible) => !visible)}>{cardDetailsVisible ? <EyeOff size={16} /> : <Eye size={16} />}{cardDetailsVisible ? 'Hide preview details' : 'Reveal preview details'}<span>{cardDetailsVisible ? '••••' : '••••'}</span></button>
             <button className={`freeze-card-button ${cardFrozen ? 'is-frozen' : ''}`} onClick={() => setCardFrozen((frozen) => !frozen)}><Snowflake size={17} /><span><strong>{cardFrozen ? 'Unfreeze card' : 'Freeze card'}</strong><small>{cardFrozen ? 'Resume card use' : 'Temporarily lock this card'}</small></span><span className={`freeze-switch ${cardFrozen ? 'switch-on' : ''}`}><i /></span></button>
           </div>
-          <p className="card-demo-note">Demo Visa card details for display only. No real card or payment network is connected.</p>
+          <p className="card-preview-note">Card details are illustrative only. No real card or payment network is connected.</p>
         </section>
       </div>}
       <div className="tizchat-widget">
@@ -1020,7 +1021,7 @@ function App() {
             <input aria-label="Message TizChat" placeholder="Ask about your wallet…" value={chatDraft} onChange={(event) => setChatDraft(event.target.value)} />
             <button aria-label="Send message" type="submit" disabled={!chatDraft.trim()}><Send size={16} /></button>
           </form>
-          <div className="tizchat-footnote">TizChat is an automated demo helper.</div>
+          <div className="tizchat-footnote">TizChat is an automated support assistant.</div>
         </section>}
         <button className={`tizchat-launcher ${chatOpen ? 'chat-is-open' : ''}`} aria-label={chatOpen ? 'Close TizChat' : 'Open TizChat'} aria-expanded={chatOpen} onClick={() => setChatOpen((open) => !open)}>
           {chatOpen ? <X size={20} /> : <MessageCircle size={20} />}<span>TizChat</span>
@@ -1033,15 +1034,15 @@ function App() {
 
 function LandingPage({ onLogin, onSignup }) {
   const features = [
-    { icon: <CircleDollarSign size={20} />, title: 'Wallet overview', text: 'See a sample balance and money-in and money-out totals together.' },
+    { icon: <CircleDollarSign size={20} />, title: 'Wallet overview', text: 'See your balance and money-in and money-out totals together.' },
     { icon: <ArrowLeftRight size={20} />, title: 'Activity in one place', text: 'Browse, search, and review wallet activity in a simple timeline.' },
     { icon: <FileText size={20} />, title: 'Useful everyday tools', text: 'Explore statements, account settings, and a wallet-card preview.' },
-    { icon: <ShieldCheck size={20} />, title: 'Demo transfers', text: 'Try wallet actions with simulated funds—no real payments happen.' },
+    { icon: <ShieldCheck size={20} />, title: 'Wallet tools', text: 'Explore wallet actions with simulated funds—no real payments are processed.' },
   ]
   const faqs = [
-    { question: 'What is TizPay?', answer: 'TizPay is a wallet dashboard demo for exploring balances, activity, and account tools.' },
+    { question: 'What is TizPay?', answer: 'TizPay is a personal wallet app for viewing balances, activity, and account tools.' },
     { question: 'Can I send or receive real money?', answer: 'No. Transfers, top-ups, and card details are simulated. No payment network or real card is connected.' },
-    { question: 'What happens when I create an account?', answer: 'You can sign in to a private demo wallet. Use only test information and never add real payment details or funds.' },
+    { question: 'What happens when I create an account?', answer: 'You can sign in to a private wallet. Use test information only; do not add real payment details or funds.' },
   ]
 
   return (
@@ -1067,7 +1068,7 @@ function LandingPage({ onLogin, onSignup }) {
 
       <section className="marketing-hero" aria-labelledby="marketing-title">
         <div className="marketing-hero-copy">
-          <p className="marketing-kicker"><Sparkles size={16} /> CLEAR <i /> SIMPLE <i /> DEMO</p>
+          <p className="marketing-kicker"><Sparkles size={16} /> OFFICIAL <i /> TIZPAY <i /> WALLET</p>
           <h1 id="marketing-title">Your money,<br />made <span>clear.</span></h1>
           <p className="marketing-hero-description">A personal wallet dashboard to follow balances, review activity, and explore everyday money tools—all in one place.</p>
           <div className="marketing-hero-actions">
@@ -1079,10 +1080,10 @@ function LandingPage({ onLogin, onSignup }) {
             <span><ArrowLeftRight size={22} /> Activity in<br />one view</span>
             <span><CircleDollarSign size={22} /> Simulated<br />funds only</span>
           </div>
-          <p className="marketing-demo-disclaimer">Demo only. TizPay does not process real payments or transfers.</p>
+          <p className="marketing-payment-notice">Wallet activity is simulated. TizPay does not process real payments or transfers.</p>
         </div>
 
-        <div className="marketing-hero-visual" role="img" aria-label="Illustration of the TizPay wallet preview with sample balance and simulated activity">
+        <div className="marketing-hero-visual" role="img" aria-label="Illustration of the TizPay wallet preview with an example balance and simulated activity">
           <div className="hero-visual-glow" />
           <div className="hero-float-icon hero-send-icon"><Send size={23} /></div>
           <div className="hero-float-icon hero-shield-icon"><ShieldCheck size={25} /></div>
@@ -1091,28 +1092,28 @@ function LandingPage({ onLogin, onSignup }) {
             <div className="hero-phone-screen">
               <div className="hero-phone-header"><img src="/tizpay-mark.png" alt="" /><strong>TizPay</strong><Bell size={16} /></div>
               <div className="hero-balance-card">
-                <span>SAMPLE BALANCE</span>
+                <span>PREVIEW BALANCE</span>
                 <strong>$2,750.00</strong>
-                <small>Simulated demo funds</small>
+                <small>Simulated funds</small>
               </div>
               <div className="hero-shortcuts">
                 <span><Send size={15} />Send</span>
                 <span><ArrowDownLeft size={16} />Receive</span>
                 <span><CircleDollarSign size={16} />Add</span>
               </div>
-              <div className="hero-activity-heading"><strong>Recent activity</strong><small>DEMO</small></div>
-              <div className="hero-activity-row"><i className="activity-in"><ArrowDownRight size={14} /></i><span><strong>Sample deposit</strong><small>Today · Demo activity</small></span><b>+$200</b></div>
-              <div className="hero-activity-row"><i><ArrowUpRight size={14} /></i><span><strong>Sample transfer</strong><small>Yesterday · Demo activity</small></span><b>−$50</b></div>
+              <div className="hero-activity-heading"><strong>Recent activity</strong><small>PREVIEW</small></div>
+              <div className="hero-activity-row"><i className="activity-in"><ArrowDownRight size={14} /></i><span><strong>Example deposit</strong><small>Today · Illustrative</small></span><b>+$200</b></div>
+              <div className="hero-activity-row"><i><ArrowUpRight size={14} /></i><span><strong>Example transfer</strong><small>Yesterday · Illustrative</small></span><b>−$50</b></div>
               <div className="hero-phone-footnote">Illustrative preview · not a real account</div>
             </div>
           </div>
-          <div className="hero-demo-card">
-            <div className="hero-demo-card-top"><img src="/tizpay-mark.png" alt="" /><strong>TizPay</strong><span>DEMO</span></div>
-            <div className="hero-demo-chip" />
-            <div className="hero-demo-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 1842</div>
-            <div className="hero-demo-card-foot"><span>DEMO CARD</span><strong>NOT FOR PAYMENTS</strong></div>
+          <div className="hero-wallet-card">
+            <div className="hero-wallet-card-top"><img src="/tizpay-mark.png" alt="" /><strong>TizPay</strong><span>PREVIEW</span></div>
+            <div className="hero-wallet-chip" />
+            <div className="hero-wallet-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 0000</div>
+            <div className="hero-wallet-card-foot"><span>WALLET CARD</span><strong>NOT FOR PAYMENTS</strong></div>
           </div>
-          <span className="hero-visual-note">Sample data only</span>
+          <span className="hero-visual-note">Illustrative data only</span>
         </div>
       </section>
 
@@ -1120,7 +1121,7 @@ function LandingPage({ onLogin, onSignup }) {
         <div className="marketing-section-heading">
           <p className="marketing-section-kicker">A CLEARER EVERYDAY VIEW</p>
           <h2 id="features-title">The essentials, all together.</h2>
-          <p>Explore a simple wallet experience with helpful tools for keeping your demo activity in view.</p>
+          <p>Explore a simple wallet experience with helpful tools for keeping your activity in view.</p>
         </div>
         <div className="marketing-feature-grid">
           {features.map((feature) => (
@@ -1138,7 +1139,7 @@ function LandingPage({ onLogin, onSignup }) {
         <div>
           <p className="marketing-section-kicker">ABOUT TIZPAY</p>
           <h2 id="about-title">A calmer way to understand your wallet.</h2>
-          <p>TizPay brings a wallet snapshot, recent activity, and account tools into one straightforward dashboard. This project is a demo experience—not a financial institution or a payment service.</p>
+          <p>TizPay brings a wallet snapshot, recent activity, and account tools into one straightforward app. Balances, transfers, and card details are simulated; TizPay is not a payment service.</p>
         </div>
       </section>
 
@@ -1146,7 +1147,7 @@ function LandingPage({ onLogin, onSignup }) {
         <div>
           <p className="marketing-section-kicker">SECURITY &amp; PRIVACY</p>
           <h2 id="security-title">Thoughtful safeguards. Honest limits.</h2>
-          <p>Passwords are stored as secure hashes, and private wallet actions require an authenticated account. Even so, this is a demo—not production financial software. Don’t use real payment details or funds.</p>
+          <p>Passwords are stored as secure hashes, and private wallet actions require an authenticated account. This app does not process payments. Don’t use real payment details or funds.</p>
         </div>
         <span className="marketing-security-icon"><ShieldCheck size={32} /></span>
       </section>
@@ -1170,15 +1171,15 @@ function LandingPage({ onLogin, onSignup }) {
         <div>
           <p className="marketing-section-kicker">YOUR MONEY, MADE CLEAR</p>
           <h2 id="contact-title">Take a look around.</h2>
-          <p>Create a demo account to explore the wallet experience. No real money is involved.</p>
+          <p>Create an account to explore the TizPay wallet. Wallet activity uses simulated funds; no real money is involved.</p>
         </div>
         <button className="marketing-start" onClick={onSignup}>Get Started <ArrowRight size={16} /></button>
       </section>
 
       <footer className="marketing-footer">
         <a className="marketing-brand" href="#home" aria-label="TizPay home"><img src="/tizpay-logo.png" alt="TizPay" /></a>
-        <span>© 2025 TizPay · Demo wallet experience</span>
-        <a href="#security">Security &amp; demo details</a>
+        <span>© 2025 TizPay · Official wallet app</span>
+        <a href="#security">Security &amp; payment details</a>
       </footer>
     </main>
   )

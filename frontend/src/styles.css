@@ -200,7 +200,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .account-done:hover { background: #d9f995; }
 .account-signout { width: 100%; height: 36px; margin-top: 9px; border: 1px solid #e6e9e1; border-radius: 6px; color: #6b534e; background: #fff; font-size: 10px; font-weight: 700; }
 .account-signout:hover { border-color: #dfc9c4; background: #fbf7f6; }
-.account-demo-note { margin: 11px 0 0; color: #9a9f96; font-size: 8px; text-align: center; }
+.account-security-note { margin: 11px 0 0; color: #9a9f96; font-size: 8px; text-align: center; }
 .account-edit-button { display: inline-flex; width: 100%; align-items: center; justify-content: center; min-height: 34px; margin-top: 14px; border: 1px solid #dfe8d4; border-radius: 6px; color: #526844; background: #f4f8ee; font-size: 9px; font-weight: 800; }
 .account-edit-button:hover { background: #edf5e3; }
 .account-editor { display: grid; gap: 10px; margin-top: 14px; padding-top: 4px; }
@@ -267,7 +267,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .freeze-switch i { width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 17%); transition: transform .18s; }
 .freeze-switch.switch-on { background: #dd9c8d; }
 .freeze-switch.switch-on i { transform: translateX(14px); }
-.card-demo-note { width: min(100%, 340px); margin: 11px 0 0; color: #9a9f96; font-size: 8px; line-height: 1.5; text-align: center; }
+.card-preview-note { width: min(100%, 340px); margin: 11px 0 0; color: #9a9f96; font-size: 8px; line-height: 1.5; text-align: center; }
 .statement-modal { display: flex; width: min(100%, 580px); max-height: min(760px, calc(100dvh - 40px)); flex-direction: column; padding: 24px; overflow: hidden; border: 1px solid #eaede4; border-radius: 11px; background: #fff; box-shadow: 0 24px 65px rgb(16 23 13 / 18%); animation: modal-in .2s both; }
 .statement-modal-top { display: flex; align-items: flex-start; justify-content: space-between; }
 .statement-modal-top h2 { margin: 7px 0 0; color: #2a3028; font-size: 22px; font-weight: 700; }
@@ -533,7 +533,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .auth-switch { margin: 16px 0 0; color: #858c7f; font-size: 8px; text-align: center; }
 .auth-switch button { margin-left: 3px; }
 .auth-back { display: block; margin: 15px auto 0; font-size: 9px; }
-.auth-demo-note { margin: 15px 0 0; padding-top: 12px; border-top: 1px solid #edf0e9; color: #a1a69d; font-size: 8px; line-height: 1.55; text-align: center; }
+.auth-security-note { margin: 15px 0 0; padding-top: 12px; border-top: 1px solid #edf0e9; color: #a1a69d; font-size: 8px; line-height: 1.55; text-align: center; }
 .auth-footer { min-height: 52px; border-top: 1px solid rgb(45 58 39 / 9%); color: #90978b; font-size: 8px; }
 .auth-footer > button { display: flex; align-items: center; gap: 5px; padding: 5px 0; border: 0; color: #607b42; background: transparent; font-size: 8px; font-weight: 700; }
 .auth-footer > button:hover { color: #3d5a26; }
@@ -610,7 +610,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .marketing-hero-points span { display: flex; min-height: 38px; align-items: center; gap: 9px; padding-right: 18px; border-right: 1px solid #d9e1d5; color: #687365; font-size: 10px; font-weight: 700; line-height: 1.45; }
 .marketing-hero-points span:last-child { padding-right: 0; border-right: 0; }
 .marketing-hero-points svg { flex: none; color: #47b923; }
-.marketing-demo-disclaimer { margin: 14px 0 0; color: #899285; font-size: 9px; }
+.marketing-payment-notice { margin: 14px 0 0; color: #899285; font-size: 9px; }
 .marketing-hero-visual { position: relative; z-index: 1; min-height: 550px; isolation: isolate; }
 .hero-visual-glow { position: absolute; z-index: -1; inset: 5% 2% 1%; border-radius: 50%; background: radial-gradient(ellipse, rgb(197 245 151 / 45%), rgb(222 247 201 / 25%) 48%, transparent 72%); filter: blur(8px); }
 .hero-phone { position: absolute; top: 20px; left: 47%; width: 302px; height: 492px; padding: 8px; overflow: hidden; border: 2px solid #6f766e; border-radius: 43px; background: #161a17; box-shadow: 0 28px 55px rgb(36 52 32 / 22%), inset 0 0 0 2px #cbd0ca; transform: translateX(-50%) rotate(6deg); }
@@ -637,15 +637,15 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
 .hero-activity-row > b { margin-left: auto; color: #485344; font-size: 8px; white-space: nowrap; }
 .hero-activity-row:first-of-type > b { color: #45a927; }
 .hero-phone-footnote { margin-top: auto; padding-top: 8px; border-top: 1px solid #edf0ea; color: #99a092; font-size: 7px; text-align: center; }
-.hero-demo-card { position: absolute; z-index: 3; right: 0; bottom: 56px; width: 296px; height: 174px; padding: 17px 18px 13px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 16px; color: #fff; background: linear-gradient(130deg, #248c1c, #57d51d 74%, #80e93d); box-shadow: 0 24px 38px rgb(39 125 23 / 25%); transform: rotate(-8deg); }
-.hero-demo-card::after { position: absolute; top: -3px; right: 66px; bottom: -3px; width: 63px; border-right: 1px solid rgb(255 255 255 / 15%); border-left: 1px solid rgb(255 255 255 / 15%); background: rgb(255 255 255 / 6%); content: ''; transform: skew(-18deg); }
-.hero-demo-card-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; font-size: 15px; font-style: italic; }
-.hero-demo-card-top img { width: 28px; height: 24px; object-fit: contain; filter: brightness(0) invert(1); }
-.hero-demo-card-top > span { margin-left: auto; padding: 4px 7px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 10px; font-size: 7px; font-style: normal; font-weight: 800; letter-spacing: .08em; }
-.hero-demo-chip { position: relative; z-index: 1; width: 34px; height: 25px; margin-top: 21px; border: 1px solid rgb(255 255 255 / 55%); border-radius: 6px; background: linear-gradient(135deg, #f6e5a1, #d5bd71); }
-.hero-demo-number { position: relative; z-index: 1; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
-.hero-demo-card-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: 10px; font-size: 7px; letter-spacing: .08em; }
-.hero-demo-card-foot strong { font-size: 6px; }
+.hero-wallet-card { position: absolute; z-index: 3; right: 0; bottom: 56px; width: 296px; height: 174px; padding: 17px 18px 13px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 16px; color: #fff; background: linear-gradient(130deg, #248c1c, #57d51d 74%, #80e93d); box-shadow: 0 24px 38px rgb(39 125 23 / 25%); transform: rotate(-8deg); }
+.hero-wallet-card::after { position: absolute; top: -3px; right: 66px; bottom: -3px; width: 63px; border-right: 1px solid rgb(255 255 255 / 15%); border-left: 1px solid rgb(255 255 255 / 15%); background: rgb(255 255 255 / 6%); content: ''; transform: skew(-18deg); }
+.hero-wallet-card-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; font-size: 15px; font-style: italic; }
+.hero-wallet-card-top img { width: 28px; height: 24px; object-fit: contain; filter: brightness(0) invert(1); }
+.hero-wallet-card-top > span { margin-left: auto; padding: 4px 7px; border: 1px solid rgb(255 255 255 / 45%); border-radius: 10px; font-size: 7px; font-style: normal; font-weight: 800; letter-spacing: .08em; }
+.hero-wallet-chip { position: relative; z-index: 1; width: 34px; height: 25px; margin-top: 21px; border: 1px solid rgb(255 255 255 / 55%); border-radius: 6px; background: linear-gradient(135deg, #f6e5a1, #d5bd71); }
+.hero-wallet-number { position: relative; z-index: 1; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.hero-wallet-card-foot { position: relative; z-index: 1; display: flex; justify-content: space-between; margin-top: 10px; font-size: 7px; letter-spacing: .08em; }
+.hero-wallet-card-foot strong { font-size: 6px; }
 .hero-float-icon { position: absolute; z-index: 4; display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid rgb(255 255 255 / 80%); border-radius: 18px; color: #42b21c; background: rgb(255 255 255 / 84%); box-shadow: 0 12px 28px rgb(45 86 31 / 10%); }
 .hero-send-icon { top: 73px; left: 7%; transform: rotate(-9deg); }
 .hero-shield-icon { top: 130px; right: 2%; width: 66px; height: 66px; color: #45ac25; transform: rotate(7deg); }
@@ -698,7 +698,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
   .marketing-hero h1 { font-size: clamp(44px, 5.5vw, 60px); }
   .marketing-hero-visual { min-height: 500px; }
   .hero-phone { transform: translateX(-50%) scale(.92) rotate(6deg); }
-  .hero-demo-card { right: -5px; transform: scale(.9) rotate(-8deg); transform-origin: right bottom; }
+  .hero-wallet-card { right: -5px; transform: scale(.9) rotate(-8deg); transform-origin: right bottom; }
   .marketing-hero-points { gap: 11px; }
   .marketing-hero-points span { padding-right: 11px; font-size: 9px; }
 }
@@ -730,7 +730,7 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
   .marketing-hero-points svg { width: 17px; }
   .marketing-hero-visual { width: min(100%, 520px); min-height: 500px; margin: 8px auto 0; }
   .hero-phone { top: 3px; left: 48%; }
-  .hero-demo-card { right: 0; bottom: 46px; }
+  .hero-wallet-card { right: 0; bottom: 46px; }
   .hero-send-icon { top: 47px; left: 1%; }
   .hero-shield-icon { top: 103px; right: 0; }
   .marketing-section { width: calc(100% - 36px); padding: 58px 0; }
@@ -773,10 +773,10 @@ h1 { margin: 10px 0 5px; color: #252922; font-size: 26px; font-weight: 600; lett
   .hero-balance-card strong { font-size: 23px; }
   .hero-shortcuts { margin: 12px 0 13px; }
   .hero-activity-row { min-height: 53px; }
-  .hero-demo-card { right: -2px; bottom: 37px; width: 238px; height: 151px; padding: 14px; transform: rotate(-8deg); }
-  .hero-demo-chip { margin-top: 14px; }
-  .hero-demo-number { margin-top: 8px; font-size: 10px; }
-  .hero-demo-card-foot { margin-top: 8px; }
+  .hero-wallet-card { right: -2px; bottom: 37px; width: 238px; height: 151px; padding: 14px; transform: rotate(-8deg); }
+  .hero-wallet-chip { margin-top: 14px; }
+  .hero-wallet-number { margin-top: 8px; font-size: 10px; }
+  .hero-wallet-card-foot { margin-top: 8px; }
   .hero-float-icon { width: 45px; height: 45px; border-radius: 14px; }
   .hero-shield-icon { width: 51px; height: 51px; }
   .hero-visual-note { bottom: 10px; font-size: 7px; }

@@ -73,7 +73,7 @@ The frontend reads `VITE_API_URL` (default `http://localhost:8000`).
 - `PATCH /api/auth/email` changes the signed-in account email after confirming the current password.
 - `PATCH /api/auth/password` changes the password after confirming the current password and invalidates existing sessions.
 - `DELETE /api/auth/account` deletes the signed-in account and its wallet data after confirming the current password.
-- `POST /api/deposits` adds demo funds to the signed-in wallet.
+- `POST /api/deposits` adds simulated funds to the signed-in wallet.
 - `PATCH /api/account` updates the signed-in account name, wallet display name, and currency.
 - `POST /api/auth/password-reset` requests a one-time email link.
 - `POST /api/auth/password-reset/confirm` consumes the link and changes the password.
@@ -82,8 +82,8 @@ The frontend reads `VITE_API_URL` (default `http://localhost:8000`).
   operate only on that account's wallet.
 - `GET /health` is a lightweight liveness check.
 
-This is a local development demo, not a production payment system. Although
-accounts and API authentication are implemented, deposits only create
+This starter is for local development, not a production payment system.
+Although accounts and API authentication are implemented, deposits only create
 simulated funds; the app has no payment processor, HTTPS deployment guidance,
 or production-grade financial controls. Do not use it for real funds or
 sensitive data.
