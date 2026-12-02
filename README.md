@@ -42,6 +42,14 @@ configuration, password-reset email cannot be sent.
 The Compose PostgreSQL credentials are for local development only. Do not
 expose this setup publicly or reuse those credentials in production.
 
+Authentication rate limits use the direct client address by default and ignore
+`X-Forwarded-For`. If the API is behind a reverse proxy, set `TRUSTED_PROXY_IPS`
+to a comma-separated list of that proxy's IP addresses or CIDR ranges. Configure
+this only when the proxy sanitizes or appends `X-Forwarded-For`. Rate-limit
+counters are bounded and expire, but are process-local; multi-worker or
+multi-instance deployments should also enforce shared rate limits at a trusted
+edge.
+
 ## Run locally
 
 SQLite is used by default; add `DATABASE_URL` to the root `.env` file if you

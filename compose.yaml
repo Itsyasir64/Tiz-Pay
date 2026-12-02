@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgresql://tizpay:${POSTGRES_PASSWORD}@db:5432/tizpay
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY before starting the API}
       APP_ENV: ${APP_ENV:-development}
+      TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
       CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       FRONTEND_URL: http://localhost:5173
       SMTP_HOST: ${SMTP_HOST:-}

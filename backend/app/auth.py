@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import logging
 import os
 import secrets
@@ -60,31 +61,96 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 
 
 class InMemoryRateLimiter:
-    def __init__(self) -> None:
-        self._attempts: dict[str, list[float]] = {}
+    def __init__(self, max_entries: int = 10_000) -> None:
+        if max_entries < 1:
+            raise ValueError("max_entries must be positive")
+        self._attempts: dict[str, tuple[int, float, list[float]]] = {}
         self._lock = threading.Lock()
+        self._last_cleanup = 0.0
+        self._max_entries = max_entries
+
+    def _prune_expired(self, now: float) -> None:
+        for key, (window_seconds, _, attempts) in list(self._attempts.items()):
+            recent = [
+                attempt for attempt in attempts if attempt > now - window_seconds
+            ]
+            if recent:
+                self._attempts[key] = (window_seconds, now, recent)
+            else:
+                del self._attempts[key]
+        self._last_cleanup = now
 
     def is_limited(self, key: str, limit: int, window_seconds: int) -> bool:
         now = time.monotonic()
-        cutoff = now - window_seconds
         with self._lock:
-            recent = [attempt for attempt in self._attempts.get(key, []) if attempt > cutoff]
+            if now - self._last_cleanup >= 60:
+                self._prune_expired(now)
+
+            bucket = self._attempts.get(key)
+            if bucket is None and len(self._attempts) >= self._max_entries:
+                self._prune_expired(now)
+                if len(self._attempts) >= self._max_entries:
+                    return True
+                bucket = self._attempts.get(key)
+
+            recent = (
+                [attempt for attempt in bucket[2] if attempt > now - window_seconds]
+                if bucket
+                else []
+            )
             if len(recent) >= limit:
-                self._attempts[key] = recent
+                self._attempts[key] = (window_seconds, now, recent)
                 return True
             recent.append(now)
-            self._attempts[key] = recent
+            self._attempts[key] = (window_seconds, now, recent)
             return False
 
 
 rate_limiter = InMemoryRateLimiter()
 
+try:
+    TRUSTED_PROXY_NETWORKS = tuple(
+        ipaddress.ip_network(value.strip(), strict=False)
+        for value in os.getenv("TRUSTED_PROXY_IPS", "").split(",")
+        if value.strip()
+    )
+except ValueError as exc:
+    raise RuntimeError("TRUSTED_PROXY_IPS must contain valid IP addresses or CIDRs") from exc
+
 
 def _client_key(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",", 1)[0].strip()
-    return request.client.host if request.client else "unknown"
+    peer = request.client.host if request.client else ""
+    try:
+        peer_ip = ipaddress.ip_address(peer)
+    except ValueError:
+        return peer or "unknown"
+
+    if not any(
+        peer_ip.version == network.version and peer_ip in network
+        for network in TRUSTED_PROXY_NETWORKS
+    ):
+        return str(peer_ip)
+
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if not forwarded or len(forwarded) > 1024:
+        return str(peer_ip)
+    try:
+        forwarded_ips = [
+            ipaddress.ip_address(value.strip())
+            for value in forwarded.split(",")
+        ]
+    except ValueError:
+        return str(peer_ip)
+    if not forwarded_ips or len(forwarded_ips) > 16:
+        return str(peer_ip)
+
+    for address in reversed([*forwarded_ips, peer_ip]):
+        if not any(
+            address.version == network.version and address in network
+            for network in TRUSTED_PROXY_NETWORKS
+        ):
+            return str(address)
+    return str(forwarded_ips[0])
 
 
 def _validate_password(password: str) -> None:
